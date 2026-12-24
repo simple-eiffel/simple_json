@@ -228,7 +228,39 @@ feature -- Test routines - Multiple iterations
 			assert_integers_equal ("second_iteration_3", 3, l_count2)
 		end
 
+feature -- Test routines - Faulty files
+
+	test_file_ends_early
+			-- A web page, an empty file and a list cut short are faults told, never a
+			-- violation, and leave the file closed: each can be written again.
+		do
+			assert ("web page", is_faulty_file ("<html>Sorry</html>"))
+			assert ("empty", is_faulty_file (""))
+			assert ("cut in an element", is_faulty_file ("{%"list%": [{%"a%": 1}, {%"a%": "))
+			assert ("cut after an element", is_faulty_file ("{%"list%": [{%"a%": 1}"))
+			assert ("no such key", is_faulty_file ("{%"other%": [1]}"))
+			assert ("a whole one", not is_faulty_file ("{%"list%": [1, 2]}"))
+		end
+
 feature {NONE} -- Implementation
+
+	is_faulty_file (a_text: STRING_8): BOOLEAN
+			-- Does streaming "list" from a file holding `a_text' end in a fault?
+		local
+			l_file: PLAIN_TEXT_FILE
+			l_stream: SIMPLE_JSON_STREAM
+		do
+			create l_file.make_open_write ("test_stream_faulty.json")
+			l_file.put_string (a_text)
+			l_file.close
+			create l_stream.make_from_file_at ({STRING_32} "test_stream_faulty.json", "list")
+			across l_stream as ic loop
+				assert ("in hand", ic.index > 0)
+			end
+			Result := l_stream.has_errors
+			assert ("closed", not l_stream.is_open)
+			l_file.delete
+		end
 
 	string_32_to_utf_8 (a_string: STRING_32): STRING_8
 			-- Convert STRING_32 to UTF-8 encoded STRING_8

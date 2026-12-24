@@ -288,6 +288,7 @@ feature {NONE} -- Test Runners
 			run_test (agent stream_tests.test_error_on_invalid_json, "test_error_on_invalid_json")
 			run_test (agent stream_tests.test_stream_from_file, "test_stream_from_file")
 			run_test (agent stream_tests.test_multiple_iterations, "test_multiple_iterations")
+			run_test (agent stream_tests.test_file_ends_early, "test_file_ends_early")
 		end
 
 	run_error_tracking_tests
