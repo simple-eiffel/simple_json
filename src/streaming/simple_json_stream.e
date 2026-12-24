@@ -319,9 +319,13 @@ feature {NONE} -- Source
 			if position <= buffer.count then
 				Result := True
 			elseif not is_exhausted and then attached file as al_file then
-				al_file.read_stream (chunk_size)
 				buffer.wipe_out
-				buffer.append (al_file.last_string)
+				if al_file.file_readable then
+						-- Empty or past its end a file refuses to be read: a document cut
+						-- short, or one that holds no array, gets here.
+					al_file.read_stream (chunk_size)
+					buffer.append (al_file.last_string)
+				end
 				position := 1
 				if buffer.is_empty then
 					is_exhausted := True
